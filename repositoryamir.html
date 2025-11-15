@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz di Fondamenti sull'Intelligenza Artificiale</title>
+    <style>
+        /* Stili CSS formali e puliti con un tocco di colore */
+        :root {
+            /* Palette Colori Formale */
+            --primary-color: #0056b3; /* Blu Istituzionale */
+            --secondary-color: #2196F3; /* Blu Chiaro Accentuato */
+            --bg-color: #f4f7f9; /* Sfondo Molto Chiaro */
+            --card-bg: #ffffff;
+            --success-color: #4CAF50; /* Verde per Corretto */
+            --error-color: #F44336; /* Rosso per Sbagliato */
+            --highlight-bg: #e0f7fa; /* Sfondo leggero per evidenziare */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 15px;
+            font-size: 1.8em;
+        }
+        
+        /* Stile per le immagini inserite */
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: #fcfcfc;
+            display: flex; 
+            flex-direction: column;
+        }
+
+        .question-content {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .question-text {
+            flex-grow: 1;
+        }
+
+        .question-image {
+            width: 120px;
+            flex-shrink: 0;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            /* Stile per il placeholder quando manca l'URL reale */
+            background-color: #eee;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 0.8em;
+            color: #777;
+        }
+        .question-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .question strong {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            color: var(--secondary-color);
+        }
+
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .options label:hover {
+            background-color: #e3f2fd;
+            border-color: var(--secondary-color);
+        }
+
+        .options input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 30px;
+        }
+
+        button:hover {
+            background-color: #004085;
+        }
+
+        #results {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--highlight-bg);
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--primary-color);
+            border: 1px solid #b3e5fc;
+        }
+
+        /* Feedback Visivo */
+        .correct {
+            background-color: #e8f5e9 !important;
+            border-color: var(--success-color) !important;
+        }
+
+        .incorrect {
+            background-color: #ffebee !important;
+            border-color: var(--error-color) !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>📝 Fondamenti di Intelligenza Artificiale</h1>
+    
+    <div class="image-container">
+        <img src="http://googleusercontent.com/image_collection/image_retrieval/2741921900721010737_0" alt="Immagine di intelligenza artificiale che simboleggia l'apprendimento" />
+    </div>
+
+    <div id="quiz">
+        </div>
+    <button id="submit">Visualizza Risultati</button>
+    <div id="results"></div>
+</div>
+
+<script>
+    // 10 Domande Semplificate con Opzioni Sensate per Terza Media
+    // ATTENZIONE: i campi 'image' nelle singole domande hanno ancora dei segnaposto URL.
+    // Sostituiscili con gli URL reali delle tue immagini per vederle apparire accanto alle domande!
+    const quizQuestions = [
+        {
+            question: "1. Cos'è l'Intelligenza Artificiale (IA) in parole semplici?",
+            image: null,
+            options: ["Un computer che può solo fare calcoli difficili.", "Una macchina che sa imitare il modo di pensare e imparare delle persone.", "Il nome del primo robot mai costruito.", "Un nuovo tipo di energia rinnovabile."],
+            answer: "Una macchina che sa imitare il modo di pensare e imparare delle persone."
+        },
+        {
+            question: "2. Quale tecnologia usa l'IA per imparare e migliorare dai dati che riceve?",
+            image: null,
+            options: ["Web design", "Data Mining", "Machine Learning (Apprendimento Automatico)", "Sviluppo software tradizionale"],
+            answer: "Machine Learning (Apprendimento Automatico)"
+        },
+        {
+            question: "3. Quale di questi oggetti usa l'IA come Assistente Vocale?",
+            image: null,
+            options: ["Una vecchia radio a valvole", "La sveglia digitale sul comodino", "Siri, Alexa o Google Assistant", "Un tostapane automatico"],
+            answer: "Siri, Alexa o Google Assistant"
+        },
+        {
+            // Domanda 4 aggiornata
+            question: "4. Cosa fa un Chatbot come quelli che trovi online (es. per l'assistenza clienti)?",
+            image: 'URL_IMMAGINE_CHATBOT.png', // SEGNAPOSTO URL
+            options: ["Simula una conversazione umana per rispondere alle domande.", "Ti porta a spasso il cane.", "Risolve problemi di geometria complessa.", "Fa il caffè."],
+            answer: "Simula una conversazione umana per rispondere alle domande."
+        },
+        {
+            question: "5. A cosa si ispira la struttura di una Rete Neurale Artificiale?",
+            image: 'URL_IMMAGINE_RETE_NEURALE.png', // SEGNAPOSTO URL
+            options: ["Alla ragnatela di un ragno.", "Alla struttura del cervello umano.", "Alle mappe stradali.", "Ai circuiti di una batteria."],
+            answer: "Alla struttura del cervello umano."
+        },
+        {
+            // Domanda 6 aggiornata
+            question: "6. Quale test famoso si usa per capire se una macchina è intelligente come un essere umano in una conversazione?",
+            image: 'URL_IMMAGINE_TURING.png', // SEGNAPOSTO URL
+            options: ["Test della Reazione", "Test di Alan Turing", "Test della Vista", "Test di Velocità del PC"],
+            answer: "Test di Alan Turing"
+        },
+        {
+            question: "7. Quando l'IA impara analizzando foto e video (per riconoscere volti o oggetti), utilizza:",
+            image: 'URL_IMMAGINE_COMPUTER_VISION.png', // SEGNAPOSTO URL
+            options: ["L'elaborazione del linguaggio naturale (NLP).", "La Visione Artificiale (Computer Vision).", "L'analisi dei dati musicali.", "Il calcolo numerico."],
+            answer: "La Visione Artificiale (Computer Vision)."
+        },
+        {
+            question: "8. Qual è il 'cibo' fondamentale di cui ha bisogno l'IA per allenarsi e diventare brava?",
+            image: 'URL_IMMAGINE_DATI.png', // SEGNAPOSTO URL
+            options: ["Nuovi programmi operativi.", "Tanti dati (informazioni, testi, immagini).", "Componenti hardware veloci.", "Nuove lingue di programmazione."],
+            answer: "Tanti dati (informazioni, testi, immagini)."
+        },
+        {
+            question: "9. Se un'IA impara a giocare a un videogioco tramite 'tentativi ed errori' (premiando le mosse giuste), usa l'apprendimento per:",
+            image: null,
+            options: ["Supervisione", "Esempio", "Rinforzo", "Sottrazione"],
+            answer: "Rinforzo"
+        },
+        {
+            question: "10. In quale settore l'IA sta aiutando a fare scoperte importanti?",
+            image: null,
+            options: ["Nell'industria della moda e del tessile.", "Nella medicina, nella ricerca e nella guida autonoma.", "Nell'agricoltura e nell'allevamento.", "Solo nel settore bancario."],
+            answer: "Nella medicina, nella ricerca e nella guida autonoma."
+        }
+    ];
+
+    const quizDiv = document.getElementById('quiz');
+    const submitButton = document.getElementById('submit');
+    const resultsDiv = document.getElementById('results');
+
+    // Funzione per costruire il quiz
+    function buildQuiz() {
+        quizQuestions.forEach((q, index) => {
+            const questionDiv = document.createElement('div');
+            questionDiv.classList.add('question');
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.classList.add('question-content');
+            
+            const textDiv = document.createElement('div');
+            textDiv.classList.add('question-text');
+            textDiv.innerHTML = `<strong>${q.question}</strong>`;
+            
+            let imageHtml = '';
+            if (q.image) {
+                // Se è presente un URL nel campo 'image', crea il tag <img>
+                imageHtml = `<div class="question-image"><img src="${q.image}" alt="Immagine relativa alla domanda ${index + 1}"></div>`;
+            }
+
+            contentDiv.innerHTML = imageHtml + textDiv.outerHTML;
+
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.classList.add('options');
+
+            q.options.forEach(option => {
+                const label = document.createElement('label');
+                label.innerHTML = `
+                    <input type="radio" name="question${index}" value="${option}">
+                    <span>${option}</span>
+                `;
+                optionsDiv.appendChild(label);
+            });
+
+            questionDiv.appendChild(contentDiv);
+            questionDiv.appendChild(optionsDiv);
+            quizDiv.appendChild(questionDiv);
+        });
+    }
+
+    // Funzione per mostrare i risultati
+    function showResults() {
+        const answerContainers = quizDiv.querySelectorAll('.options');
+        let numCorrect = 0;
+
+        quizQuestions.forEach((q, index) => {
+            const answerContainer = answerContainers[index];
+            const selector = `input[name=question${index}]:checked`;
+            const userAnswerElement = (answerContainer.querySelector(selector) || {}).value;
+            const questionElement = quizDiv.children[index];
+
+            // Rimuovi le classi precedenti
+            questionElement.classList.remove('correct', 'incorrect');
+            
+            // Controlla la risposta e assegna la classe formale
+            if (userAnswerElement === q.answer) {
+                numCorrect++;
+                questionElement.classList.add('correct');
+            } else {
+                questionElement.classList.add('incorrect');
+            }
+        });
+
+        // Mostra il risultato finale
+        resultsDiv.innerHTML = `
+            Risultato Finale: ${numCorrect} risposte corrette su ${quizQuestions.length}.
+        `;
+    }
+
+    // Costruisci il quiz all'avvio
+    buildQuiz();
+
+    // Aggiungi l'evento al pulsante di invio
+    submitButton.addEventListener('click', showResults);
+</script>
+
+</body>
+</html>
